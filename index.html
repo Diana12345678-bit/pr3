@@ -1,0 +1,182 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <title>Практическая работа №3 — DOM</title>
+  <style>
+    body { font-family: Arial, sans-serif; padding: 20px; transition: background 0.3s, color 0.3s; }
+    .dark-theme { background: #222; color: #eee; }
+    section { border: 1px solid #ccc; padding: 15px; margin-bottom: 25px; border-radius: 8px; }
+    h2 { margin-top: 0; }
+    .counter-red { color: red; font-weight: bold; }
+    .card { display: inline-block; padding: 15px; margin: 5px; border: 2px solid #ccc; border-radius: 6px; }
+    .card[hidden] { display: none; }   /* ← ИСПРАВЛЕНИЕ задачи 4 */
+    .selected { background: #ffe066; border-color: #f0a500; }
+    #timer { font-size: 32px; font-weight: bold; }
+    .msg { font-size: 18px; margin-top: 8px; }
+  </style>
+</head>
+<body>
+
+  <!-- ===== Задача 1: Переключатель темы ===== -->
+  <section id="theme-section">
+    <h2>Задача 1. Переключатель темы</h2>
+    <button id="themeBtn">Тёмная тема</button>
+  </section>
+
+  <!-- ===== Задача 2: Счётчик символов ===== -->
+  <section>
+    <h2>Задача 2. Счётчик символов</h2>
+    <input id="textInput" type="text" placeholder="Введите текст...">
+    <p id="counter">Введено: 0 / 100</p>
+  </section>
+
+  <!-- ===== Задача 3: Список дел ===== -->
+  <section>
+    <h2>Задача 3. Список дел</h2>
+    <input id="todoInput" type="text" placeholder="Новая задача...">
+    <button id="addBtn">Добавить</button>
+    <ul id="todoList"></ul>
+  </section>
+
+  <!-- ===== Задача 4: Фильтр карточек ===== -->
+  <section>
+    <h2>Задача 4. Фильтр карточек</h2>
+    <input id="searchInput" type="text" placeholder="Поиск фрукта...">
+    <div id="cards">
+      <div class="card">Яблоко</div>
+      <div class="card">Банан</div>
+      <div class="card">Апельсин</div>
+      <div class="card">Груша</div>
+      <div class="card">Киви</div>
+      <div class="card">Манго</div>
+    </div>
+  </section>
+
+  <!-- ===== Задача 8: Таймер ===== -->
+  <section>
+    <h2>Задача 8. Таймер обратного отсчёта</h2>
+    <div id="timer">10</div>
+    <button id="startBtn">Старт</button>
+    <button id="stopBtn">Стоп</button>
+    <p id="timerMsg" class="msg"></p>
+  </section>
+
+  <!-- ===== Задача 9: Список с выделением ===== -->
+  <section>
+    <h2>Задача 9. Список с выделением</h2>
+    <ul id="selectList">
+      <li>Пункт 1</li>
+      <li>Пункт 2</li>
+      <li>Пункт 3</li>
+      <li>Пункт 4</li>
+      <li>Пункт 5</li>
+    </ul>
+    <p>Выбрано: <span id="selectedText">—</span></p>
+  </section>
+
+  <script>
+    /* ========== Задача 1 ========== */
+    const themeBtn = document.getElementById('themeBtn');
+    let isDark = false;
+
+    themeBtn.addEventListener('click', () => {
+      isDark = !isDark;
+      document.body.classList.toggle('dark-theme');
+      themeBtn.textContent = isDark ? 'Светлая тема' : 'Тёмная тема';
+    });
+
+    /* ========== Задача 2 ========== */
+    const textInput = document.getElementById('textInput');
+    const counter = document.getElementById('counter');
+
+    textInput.addEventListener('input', () => {
+      const len = textInput.value.length;
+      counter.textContent = `Введено: ${len} / 100`;
+      counter.classList.toggle('counter-red', len > 100);
+    });
+
+    /* ========== Задача 3 ========== */
+    const todoInput = document.getElementById('todoInput');
+    const addBtn = document.getElementById('addBtn');
+    const todoList = document.getElementById('todoList');
+
+    addBtn.addEventListener('click', () => {
+      const text = todoInput.value.trim();
+      if (!text) return;
+
+      const li = document.createElement('li');
+      li.textContent = text + ' ';
+
+      const delBtn = document.createElement('button');
+      delBtn.textContent = 'Удалить';
+      delBtn.addEventListener('click', () => li.remove());
+
+      li.appendChild(delBtn);
+      todoList.appendChild(li);
+      todoInput.value = '';
+    });
+
+    /* ========== Задача 4 ========== */
+    const searchInput = document.getElementById('searchInput');
+    const cards = document.querySelectorAll('#cards .card');
+
+    searchInput.addEventListener('input', () => {
+      const query = searchInput.value.toLowerCase().trim();
+      cards.forEach(card => {
+        const match = card.textContent.toLowerCase().includes(query);
+        card.hidden = !match;
+      });
+    });
+
+    /* ========== Задача 8 ========== */
+    const timerEl = document.getElementById('timer');
+    const startBtn = document.getElementById('startBtn');
+    const stopBtn = document.getElementById('stopBtn');
+    const timerMsg = document.getElementById('timerMsg');
+
+    let seconds = 10;
+    let intervalId = null;
+
+    startBtn.addEventListener('click', () => {
+      if (intervalId !== null) return;      // уже идёт — второй не запускаем
+      if (seconds <= 0) seconds = 10;       // после «Время вышло!» старт с 10
+      timerEl.textContent = seconds;
+      timerMsg.textContent = '';
+
+      intervalId = setInterval(() => {
+        if (seconds <= 0) {                 // защита от ухода в минус
+          clearInterval(intervalId);
+          intervalId = null;
+          timerMsg.textContent = 'Время вышло!';
+          return;
+        }
+        seconds--;
+        timerEl.textContent = seconds;
+        if (seconds === 0) {
+          clearInterval(intervalId);
+          intervalId = null;
+          timerMsg.textContent = 'Время вышло!';
+        }
+      }, 1000);
+    });
+
+    stopBtn.addEventListener('click', () => {
+      clearInterval(intervalId);
+      intervalId = null;
+    });
+
+    /* ========== Задача 9 ========== */
+    const selectItems = document.querySelectorAll('#selectList li');
+    const selectedText = document.getElementById('selectedText');
+
+    selectItems.forEach(li => {
+      li.addEventListener('click', () => {
+        selectItems.forEach(item => item.classList.remove('selected'));
+        li.classList.add('selected');
+        selectedText.textContent = li.textContent;
+      });
+    });
+  </script>
+</body>
+</html>
